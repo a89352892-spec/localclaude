@@ -31,6 +31,7 @@ mod commands {
         model: String,
         messages: Vec<ChatMessage>,
         tools: Option<Value>,
+        api_key: Option<String>,
     ) -> Result<(), String> {
         let client = reqwest::Client::new();
         let mut body = serde_json::json!({
@@ -38,7 +39,13 @@ mod commands {
         });
         if let Some(t) = tools { body["tools"] = t; }
         let url = format!("{}/v1/chat/completions", base_url.trim_end_matches('/'));
-        let resp = client.post(&url).json(&body).send().await.map_err(|e| e.to_string())?;
+        let mut req = client.post(&url).json(&body);
+        if let Some(key) = api_key {
+            if !key.is_empty() {
+                req = req.header("Authorization", format!("Bearer {}", key));
+            }
+        }
+        let resp = req.send().await.map_err(|e| e.to_string())?;
         if !resp.status().is_success() {
             return Err(format!("HTTP {}: {}", resp.status(),
                 resp.text().await.unwrap_or_default()));

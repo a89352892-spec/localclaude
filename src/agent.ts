@@ -19,7 +19,11 @@ export const SYSTEM_PROMPT = [
 ].join("\n");
 
 export async function streamChat(
-  baseUrl: string, model: string, messages: Msg[], tools: any[],
+  baseUrl: string,
+  model: string,
+  apiKey: string,
+  messages: Msg[],
+  tools: any[],
   onDelta: (delta: string) => void,
 ): Promise<Msg> {
   let content = "";
@@ -37,7 +41,9 @@ export async function streamChat(
     }
   });
   const done = new Promise<void>(r => { listen("chat-done", () => r()); });
-  await invoke("chat", { baseUrl, model, messages, tools });
+  
+  await invoke("chat", { baseUrl, model, apiKey, messages, tools });
+  
   await done;
   unlistenChunk();
   return { role: "assistant", content: content || undefined,
