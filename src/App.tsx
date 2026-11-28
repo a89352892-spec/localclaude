@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { LlamaCpp } from "llama-cpp-capacitor";
 
 const C = {
   bg: "#1c1b19", panel: "#242220", border: "#3b3833",
@@ -46,7 +45,6 @@ export default function App() {
     setLoadingModel(true);
     setLoadingProgress("Инициализация llama.cpp...");
     try {
-      const llama = LlamaCpp; // Плагин Capacitor — это готовый объект, а не класс
       await (llama.initContext as any)({
         model: modelPath,
         n_ctx: 2048,
